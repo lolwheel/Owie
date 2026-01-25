@@ -7,6 +7,8 @@
 #include "settings.h"
 #include "task_queue.h"
 
+//Nexus Owie recovery mode is triggered by quickly power cycling.
+
 void resetQuickPowerCycleCount() {
   Settings->quick_power_cycle_count = 0;
   saveSettings();
