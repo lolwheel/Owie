@@ -36,50 +36,69 @@ This is a hobby project for its contributors and comes with absolutely no guaran
 3. Verify the flash success: When the chip is on, you should see
    a WiFi network called `Owie-XXXX`. Connecting to it should send you straight to the status page of the Owie board. Don't worry about the data because the board isn't hooked up yet.
 
-## Installation into the board:
+## Preparing the Wemos D1 Mini (all boards)
 
-NEW: Follow this step-by-step installation video made by one of the community members - https://www.youtube.com/watch?v=HhKdwnYUbA0
+Before installing into any board, prepare the chip the same way regardless of whether you have a Pint or XR:
 
-Or follow these instructions below:
+1. Flash Owie firmware as instructed above.
+2. Physically remove the reset button from the chip with pliers to prevent it from being accidentally pressed inside the enclosure.
+3. Tin the **TX, RX, D1, D2, 5V, GND** pins.
+4. Solder a short bridge wire **on the top of the board** connecting **TX** to **D2**.
 
-1. Install Owie firmware onto your Wemos D1 mini as instructed above.
-2. NEW: I highly recommend physically removing the reset button from the chip with pliers to exclude possibility of it accidentally getting pressed while inside of your OneWheel.
-3. Disassemble your board and open the battery enclosure.
-4. Disconnect all wires from BMS, strictly in the following order:
-   1. Battery balance lead - the leftmost connector (24 wires) on the BMS.
-   2. Battery main lead - an XT60 connector on the rightmost side of the BMS.
-   3. All the other wires to the BMS, the order here doesn't matter.
-5. Prepare your Wemos D1 Mini and BMS:
-   1. Tin 4 consecutive pins on Wemos D1 Mini marked as **TX, RX, D1, D2** as well as **5v, GND** pins.
-   2. Solder a small wire **on the top of the board** connecting the pin marked as **TX** to the pin marked as **D2**
-   3. Solder power pickup wires to the BMS. The JWFFM chip installation video demonstrates this well - [YouTube: Power pickup from BMS](https://youtu.be/kSWicH8hUFo?t=1028)
-   4. Cut the **WHITE** and **GREEN** wires from the three-wire connector around 3/4 of an inch from the connector. Wrap the Green wire **leading to the BMS**(the 3/4 inch stub) in an isolating wire as we won't be needing it. Tin the other three wire endings, you'll be soldering those to the Wemos D1 Mini.
-      Again, JWFFM install video has a good demonstration of this: [YouTube: Cutting GREEN and WHITE wires](https://youtu.be/kSWicH8hUFo?t=453)
-6. Connecting wires to your Wemos D1 Mini. I found it much easier to solder these to the bottom of the board:
-   1. Connect the **GROUND** wire from the **BMS**, the middle wire out of the BMS 5 pin connector to **GND** on Wemos D1.
-   2. Connect the **5v** wire, the other one from BMS to the **5v** on the board.
-   3. Connect the **WHITE** wire **RUNNING TO THE MAIN BOARD** to the **TX** pin on the board.
-   4. Connect the **GREEN** wire **RUNNING TO THE MAIN BOARD** to the **D1** pin on the board.
-   5. Connect the **WHITE** stubby wire running to the **BMS** to the **RX** pin on the board.
-   6. Cover the bottom of the Wemos D1 mini with either fish tape or isolating tape so that none of the exposed soldering joints have any chance of contacting anything on the BMS. I also put a bunch of tape on the top of the board, just in case.
-
-DONE!
-
-## Troubleshooting:
-
-### Board reporting battery at 1% after install
-
-If after installing OWIE into your board it reports that your battery is at 1% even though it shouldn't, plug your board into a charger. This problem occurs because the BMS goes through a state reset and doesn't know the status of the battery, and plugging the board into a charger corrects this issue by forcing the BMS (and controller potentially) to do a state check.
-
-Pictures demonstrating soldering points on the board:
-
-<img src= "docs/img/wemos_d1_top.png?raw=true" height="180px">
+<img src="docs/img/wemos_d1_top.png?raw=true" height="180px">
 
 <img src="docs/img/wemos_d1_bottom.png?raw=true" height="180px">
 
-How it looks in my setup:
+## Installation into the XR
+
+1. Open the battery enclosure using a 3/32" Allen key.
+2. Disconnect all wires from the BMS in this order:
+   1. Battery balance lead — the leftmost connector (24 wires).
+   2. Battery main lead — the XT60 connector on the right side.
+   3. All remaining wires (order does not matter).
+3. Locate the **3-wire RS485 connector** running between the BMS and the main board. It carries three wires: **WHITE** (RS485 A line), **GREEN** (RS485 B line), and **BLACK** (ground).
+4. Cut the **WHITE** and **GREEN** wires about 3/4 inch from the BMS-side connector. Insulate the short GREEN stub leading to the BMS — it is not used. You now have four wire ends to work with: WHITE→MB, GREEN→MB, WHITE→BMS, and BLACK (ground).
+5. Locate the **5-pin power connector** on the BMS. The **RED** wire is 5V and the **BLACK** wire is ground — solder pickup wires to these for powering the Wemos.
+6. Solder all connections to the **bottom** of the Wemos D1 Mini:
+   | Wire | Wemos pin |
+   |------|-----------|
+   | 5V from BMS power connector | **5V** |
+   | GND from BMS power connector | **GND** |
+   | WHITE → Main Board (RS485 A) | **TX** |
+   | GREEN → Main Board (RS485 B) | **D1** |
+   | WHITE → BMS (RS485 A, short stub) | **RX** |
+7. Cover all exposed solder joints on the bottom of the Wemos with fish tape or electrical tape, and add tape to the top as well before tucking it inside the enclosure.
 
 <img src="docs/img/wemos_d1_installed.jpg" height="180px">
+
+## Installation into the Pint
+
+Follow this step-by-step video made by a community member: https://www.youtube.com/watch?v=HhKdwnYUbA0
+
+Or follow the written steps below:
+
+1. Open the battery enclosure using a TS20 Torx security bit.
+2. Disconnect all wires from the BMS in this order:
+   1. Battery balance lead — the leftmost connector (24 wires).
+   2. Battery main lead — the XT60 connector on the right side.
+   3. All remaining wires (order does not matter).
+3. Solder power pickup wires to the BMS. The JWFFM video demonstrates this well — [YouTube: Power pickup from BMS](https://youtu.be/kSWicH8hUFo?t=1028).
+4. Cut the **WHITE** and **GREEN** wires from the 3-wire connector about 3/4 inch from the connector. Insulate the short GREEN stub leading to the BMS. [YouTube: Cutting GREEN and WHITE wires](https://youtu.be/kSWicH8hUFo?t=453).
+5. Solder all connections to the **bottom** of the Wemos D1 Mini:
+   | Wire | Wemos pin |
+   |------|-----------|
+   | 5V from BMS 5-pin connector | **5V** |
+   | GND from BMS 5-pin connector (middle wire) | **GND** |
+   | WHITE → Main Board | **TX** |
+   | GREEN → Main Board | **D1** |
+   | WHITE → BMS (short stub) | **RX** |
+6. Cover all exposed solder joints with fish tape or electrical tape.
+
+## Troubleshooting
+
+### Board reporting battery at 1% after install
+
+Plug the board into a charger. This happens because the BMS loses state on first power-up after installation; charging forces a state check that corrects the reading.
 
 # Board Locking functionality
 
