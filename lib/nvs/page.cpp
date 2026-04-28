@@ -1,5 +1,7 @@
 #include "page.h"
 
+#include <memory>
+
 #include "crc8.h"
 #include "defer.h"
 #include "nvs.pb.h"
@@ -133,7 +135,7 @@ void NVSPage::parse_value_update(const ValueUpdate& val) {
     dictionary_.reserve(val.id + 1);
     dictionary_[val.id] = std::string(val.name);
   }
-  auto parsed_value = std::make_unique<NVSValue>();
+  std::unique_ptr<NVSValue> parsed_value(new NVSValue());
   if (val.has_fixed32_val) {
     parsed_value->numeric_vals.uint32_val = val.fixed32_val;
   } else if (val.has_fixed64_val) {

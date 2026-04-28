@@ -34,14 +34,14 @@ jobs:
           npm install html-minifier-terser -g
 
       - name: Build firmware for web installer
-        run: pio run -e esp12f_programmer
+        run: pio run -e esp32
 
       - name: Copy firmware into versioned release folder
         env:
           TAG_NAME: ${{ github.ref_name }}
         run: |
           mkdir -p "docs/web-installer/releases/${TAG_NAME}"
-          cp ".pio/build/esp12f_programmer/firmware.bin" "docs/web-installer/releases/${TAG_NAME}/firmware.bin"
+          cp ".pio/build/esp32/firmware.bin" "docs/web-installer/releases/${TAG_NAME}/firmware.bin"
 
       - name: Update web installer manifest
         env:

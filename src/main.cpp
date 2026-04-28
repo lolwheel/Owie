@@ -1,6 +1,5 @@
 #include <Arduino.h>
 
-#include "ESP8266WiFi.h"
 #include "bms_main.h"
 #include "dprint.h"
 #include "recovery.h"
@@ -23,7 +22,6 @@ bool isInRecoveryMode() {
     Settings->quick_power_cycle_count = 0;
   } else {
     Settings->quick_power_cycle_count++;
-    // Reset in 5 seconds;
     TaskQueue.postOneShotTask(resetQuickPowerCycleCount, 5000L);
   }
   saveSettings();
@@ -36,8 +34,6 @@ bool isInRecoveryMode() {
  * authoritative source of whether or not the board is locked.
  */
 void maybeLockOnStartup() {
-  // Make sure we unlock the board and disable locking if the AP password was
-  // reset.
   if (strlen(Settings->ap_self_password) < 8) {
     Settings->is_locked = false;
     Settings->locking_enabled = false;
@@ -51,9 +47,7 @@ void maybeLockOnStartup() {
   }
 }
 
-extern "C" void setup() {
-  // Avoid writing transient WiFi state to flash on each connect/disconnect.
-  WiFi.persistent(false);
+void setup() {
   loadSettings();
   // It is important to do this *BEFORE* calling isInRecoveryMode()
   maybeLockOnStartup();
@@ -65,5 +59,4 @@ extern "C" void setup() {
   }
 }
 
-// TaskQueue drives all recurring and deferred work for this firmware.
-extern "C" void loop() { TaskQueue.process(); }
+void loop() { TaskQueue.process(); }

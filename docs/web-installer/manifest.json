@@ -5,7 +5,7 @@
   "new_install_prompt_erase": true,
   "builds": [
     {
-      "chipFamily": "ESP8266",
+      "chipFamily": "ESP32",
       "parts": [
         {
           "path": "./releases/v2.0.0-dev/firmware.bin",

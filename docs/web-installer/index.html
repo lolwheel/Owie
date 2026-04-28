@@ -90,17 +90,17 @@
       <strong>Before you start</strong>
       <ul>
         <li>Use desktop Chrome or Edge (Web Serial is required).</li>
-        <li>Connect your ESP-12F through a USB ESP8266 programmer board.</li>
+        <li>Connect your ESP32 (e.g. dev module) over USB. Put the board in download mode if your PCB requires it.</li>
         <li>If no device appears, install the USB-UART driver (CH340/CP210x/FTDI).</li>
       </ul>
     </div>
 
     <div class="card">
-      <strong>ESP-12F wiring/programming notes</strong>
+      <strong>ESP32 notes</strong>
       <ul>
-        <li>Power the module with stable 3.3V (not 5V direct to ESP pins).</li>
-        <li>For flashing mode, pull <code>GPIO0</code> LOW while resetting.</li>
-        <li>Ensure <code>EN/CH_PD</code> HIGH and <code>GPIO2</code> HIGH.</li>
+        <li>Power the module with stable 3.3V; USB boards usually handle this.</li>
+        <li>Typical download mode: <code>GPIO0</code> LOW while reset (or use the on-board EN/BOOT flow).</li>
+        <li>After flashing, reset so the app runs from flash.</li>
       </ul>
     </div>
 

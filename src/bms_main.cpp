@@ -1,8 +1,8 @@
 #include <Arduino.h>
 
 #include "battery_fuel_gauge.h"
+#include "ble_transport.h"
 #include "bms_relay.h"
-#include "network.h"
 #include "packet.h"
 #include "settings.h"
 #include "task_queue.h"
@@ -21,18 +21,13 @@ namespace {
 void IRAM_ATTR txPinRiseInterrupt() { digitalWrite(TX_INVERSE_OUT_PIN, 0); }
 void IRAM_ATTR txPinFallInterrupt() { digitalWrite(TX_INVERSE_OUT_PIN, 1); }
 
-#ifdef NO_GLOBAL_INSTANCES
-HardwareSerial Serial(0);
-#endif
 }  // namespace
 
-BmsRelay *relay;
+BmsRelay* relay;
 
 void bms_setup() {
-  // Relay wires BMS serial traffic while letting firmware inspect/modify it.
   relay = new BmsRelay([]() { return Serial.read(); },
                        [](uint8_t b) {
-                         // This if statement is what implements locking.
                          if (!Settings->is_locked) {
                            Serial.write(b);
                          }
@@ -40,27 +35,28 @@ void bms_setup() {
                        millis);
   Serial.begin(115200);
 
-  // The B line idle is 0
   digitalWrite(TX_INVERSE_OUT_PIN, 0);
   pinMode(TX_INVERSE_OUT_PIN, OUTPUT);
 
   pinMode(TX_INPUT_PIN, INPUT);
+#if defined(LED_BUILTIN)
   pinMode(LED_BUILTIN, OUTPUT);
+#endif
 
   attachInterrupt(digitalPinToInterrupt(TX_INPUT_PIN), txPinRiseInterrupt,
                   RISING);
   attachInterrupt(digitalPinToInterrupt(TX_INPUT_PIN), txPinFallInterrupt,
                   FALLING);
 
-  relay->addReceivedPacketCallback([](BmsRelay *, Packet *packet) {
-    // Blink built-in LED on every recognized packet as a lightweight heartbeat.
+  relay->addReceivedPacketCallback([](BmsRelay*, Packet* packet) {
+#if defined(LED_BUILTIN)
     static uint8_t ledState = 0;
     digitalWrite(LED_BUILTIN, ledState);
     ledState = 1 - ledState;
+#endif
     streamBMSPacket(packet->start(), packet->len());
   });
   relay->setUnknownDataCallback([](uint8_t b) {
-    // Stream a bounded unknown-data buffer so the monitor can inspect noise.
     static std::vector<uint8_t> unknownData = {0};
     if (unknownData.size() > 128) {
       return;
@@ -70,7 +66,6 @@ void bms_setup() {
   });
 
   if (Settings->has_battery_state) {
-    // Restore persisted fuel-gauge calibration data from settings storage.
     FuelGaugeState gaugeState;
     gaugeState.bottomMilliampSeconds =
         Settings->battery_state.bottom_milliamp_seconds;
@@ -81,24 +76,8 @@ void bms_setup() {
     relay->getBatteryFuelGauge().restoreState(gaugeState);
   }
 
-  // relay->setPowerOffCallback([]() {
-  //   Settings->graceful_shutdown_count++;
-  //   const FuelGaugeState &gaugeState = relay->getBatteryFuelGauge().getState();
-
-  //   Settings->has_battery_state = true;
-  //   Settings->battery_state.bottom_milliamp_seconds =
-  //       gaugeState.bottomMilliampSeconds;
-  //   Settings->battery_state.current_milliamp_seconds =
-  //       gaugeState.currentMilliampSeconds;
-  //   Settings->battery_state.bottom_soc = gaugeState.bottomSoc;
-  //   Settings->battery_state.top_soc = gaugeState.topSoc;
-  //   saveSettings();
-  // });
-
   relay->setBMSSerialOverride(0xFFABCDEF);
 
-  // Bring up networking/UI and schedule main relay processing loop.
-  setupWifi();
-  setupWebServer(relay);
+  setupBleTransport(relay);
   TaskQueue.postRecurringTask([]() { relay->loop(); });
 }
