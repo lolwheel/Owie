@@ -49,11 +49,6 @@ void bms_setup() {
                   FALLING);
 
   relay->addReceivedPacketCallback([](BmsRelay*, Packet* packet) {
-#if defined(LED_BUILTIN)
-    static uint8_t ledState = 0;
-    digitalWrite(LED_BUILTIN, ledState);
-    ledState = 1 - ledState;
-#endif
     streamBMSPacket(packet->start(), packet->len());
   });
   relay->setUnknownDataCallback([](uint8_t b) {

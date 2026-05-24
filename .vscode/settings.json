@@ -1,7 +1,18 @@
 {
+    "terminal.integrated.env.windows": {
+        "PATH": "${env:PATH};${env:APPDATA}\\Python\\Python313\\Scripts;${env:USERPROFILE}\\.platformio\\penv\\Scripts"
+    },
     "editor.formatOnSave": false,
     "editor.formatOnType": false,
+    "C_Cpp.intelliSenseEngine": "disabled",
+    "C_Cpp.default.configurationProvider": "platformio.platformio-ide",
+    "C_Cpp.default.compileCommands": "${workspaceFolder}/compile_commands.json",
     "C_Cpp.clang_format_fallbackStyle": "Google",
+    "clangd.arguments": [
+        "--query-driver=${env:USERPROFILE}/.platformio/packages/toolchain-xtensa-esp32/**/xtensa-esp32-elf-*",
+        "--compile-commands-dir=${workspaceFolder}",
+        "--background-index"
+    ],
     "files.associations": {
         "array": "cpp",
         "deque": "cpp",
