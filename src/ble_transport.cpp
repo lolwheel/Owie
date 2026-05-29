@@ -61,11 +61,15 @@ static String uptimeString() {
 }
 
 static String generateOwieStatusJson() {
-  if (!g_relay) {
-    return "{}";
-  }
   DynamicJsonDocument status(1024);
   String jsonOutput;
+  status["UPTIME"] = uptimeString();
+
+  if (!g_relay) {
+    serializeJson(status, jsonOutput);
+    return jsonOutput;
+  }
+
   const uint16_t* cellMillivolts = g_relay->getCellMillivolts();
   String out;
   out.reserve(256);
@@ -88,7 +92,6 @@ static String generateOwieStatusJson() {
   status["USED_CHARGE_MAH"] = String(g_relay->getUsedChargeMah()) + " mAh";
   status["REGENERATED_CHARGE_MAH"] =
       String(g_relay->getRegeneratedChargeMah()) + " mAh";
-  status["UPTIME"] = uptimeString();
   status["CELL_VOLTAGE_TABLE"] = out;
   const int8_t* th = g_relay->getTemperaturesCelsius();
   String tempRow = "<tr>";
@@ -142,9 +145,6 @@ static void sendChunked(uint8_t type, const uint8_t* data, size_t len) {
 }
 
 static void pushStatusTask() {
-  if (g_relay == nullptr) {
-    return;
-  }
   String j = generateOwieStatusJson();
   sendChunked(OWIE_BLE_STREAM_STATUS_JSON,
               reinterpret_cast<const uint8_t*>(j.c_str()), j.length());
