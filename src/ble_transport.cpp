@@ -9,8 +9,8 @@
 #include <NimBLEDevice.h>
 #include <string.h>
 
-#include "ArduinoJson.h"
 #include "bms_relay.h"
+#include "status_json.h"
 #include "task_queue.h"
 
 BmsRelay* g_relay = nullptr;
@@ -42,70 +42,6 @@ static void bleAdvertisingLedTick() {
   digitalWrite(LED_BUILTIN, led_on ? HIGH : LOW);
 }
 #endif
-
-static String uptimeString() {
-  const unsigned long nowSecs = millis() / 1000;
-  const int hrs = nowSecs / 3600;
-  const int mins = (nowSecs % 3600) / 60;
-  const int secs = nowSecs % 60;
-  String ret;
-  if (hrs) {
-    ret.concat(hrs);
-    ret.concat('h');
-  }
-  ret.concat(mins);
-  ret.concat('m');
-  ret.concat(secs);
-  ret.concat('s');
-  return ret;
-}
-
-static String generateOwieStatusJson() {
-  DynamicJsonDocument status(1024);
-  String jsonOutput;
-  status["UPTIME"] = uptimeString();
-
-  if (!g_relay) {
-    serializeJson(status, jsonOutput);
-    return jsonOutput;
-  }
-
-  const uint16_t* cellMillivolts = g_relay->getCellMillivolts();
-  String out;
-  out.reserve(256);
-  for (int i = 0; i < 3; i++) {
-    out.concat("<tr>");
-    for (int j = 0; j < 5; j++) {
-      out.concat("<td>");
-      out.concat(cellMillivolts[i * 5 + j] / 1000.0);
-      out.concat("</td>");
-    }
-    out.concat("<tr>");
-  }
-
-  status["TOTAL_VOLTAGE"] =
-      String(g_relay->getTotalVoltageMillivolts() / 1000.0, 2) + "v";
-  status["CURRENT_AMPS"] =
-      String(g_relay->getCurrentMilliamps() / 1000.0, 1) + " Amps";
-  status["BMS_SOC"] = String(g_relay->getBmsReportedSOC()) + "%";
-  status["OVERRIDDEN_SOC"] = String(g_relay->getOverriddenSOC()) + "%";
-  status["USED_CHARGE_MAH"] = String(g_relay->getUsedChargeMah()) + " mAh";
-  status["REGENERATED_CHARGE_MAH"] =
-      String(g_relay->getRegeneratedChargeMah()) + " mAh";
-  status["CELL_VOLTAGE_TABLE"] = out;
-  const int8_t* th = g_relay->getTemperaturesCelsius();
-  String tempRow = "<tr>";
-  for (int i = 0; i < 5; i++) {
-    tempRow.concat("<td>");
-    tempRow.concat(th[i]);
-    tempRow.concat("</td>");
-  }
-  tempRow.concat("<tr>");
-  status["TEMPERATURE_TABLE"] = tempRow;
-
-  serializeJson(status, jsonOutput);
-  return jsonOutput;
-}
 
 // Split one logical message into 20-byte GATT notifications (see ble_config.h).
 // Notifications are sent only while a central is connected; advertising is separate.
@@ -145,7 +81,7 @@ static void sendChunked(uint8_t type, const uint8_t* data, size_t len) {
 }
 
 static void pushStatusTask() {
-  String j = generateOwieStatusJson();
+  String j = buildOwieStatusJson(g_relay);
   sendChunked(OWIE_BLE_STREAM_STATUS_JSON,
               reinterpret_cast<const uint8_t*>(j.c_str()), j.length());
 }
