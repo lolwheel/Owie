@@ -6,6 +6,7 @@
 #include "packet.h"
 #include "settings.h"
 #include "task_queue.h"
+#include "wifi_test_ap.h"
 
 // UART RX is connected to the *BMS* White line
 // UART TX is connected to the *MB* White line
@@ -74,5 +75,8 @@ void bms_setup() {
   relay->setBMSSerialOverride(0xFFABCDEF);
 
   setupBleTransport(relay);
+#if ENABLE_TEST_WIFI_AP
+  setupTestWifiAp(relay);
+#endif
   TaskQueue.postRecurringTask([]() { relay->loop(); });
 }
