@@ -3,6 +3,7 @@
 #include <Arduino.h>
 
 #include "ArduinoJson.h"
+#include "battery_health_monitor.h"
 #include "bms_relay.h"
 
 static String uptimeString() {
@@ -64,6 +65,15 @@ String buildOwieStatusJson(BmsRelay* relay) {
   }
   tempRow.concat("<tr>");
   status["TEMPERATURE_TABLE"] = tempRow;
+
+  const BatteryHealthMonitor& health = relay->getBatteryHealthMonitor();
+  const float soh = health.getStateOfHealth();
+  status["CYCLE_COUNT"] = String(health.getCycleCount());
+  status["STATE_OF_HEALTH"] = String(soh, 1) + "%";
+  status["ACTUAL_CAPACITY_AH"] = String(health.getActualCapacityAh(), 2) + " Ah";
+  status["NOMINAL_CAPACITY_AH"] =
+      String(health.getNominalCapacityAh(), 2) + " Ah";
+  status["BATTERY_HEALTH_LABEL"] = BatteryHealthMonitor::healthLabelForSoh(soh);
 
   serializeJson(status, jsonOutput);
   return jsonOutput;

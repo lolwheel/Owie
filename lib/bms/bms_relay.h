@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "battery_fuel_gauge.h"
+#include "battery_health_monitor.h"
 #include "packet_tracker.h"
 
 class Packet;
@@ -115,7 +116,12 @@ class BmsRelay {
 
   BatteryFuelGauge& getBatteryFuelGauge() { return battery_fuel_gauge_; }
 
+  BatteryHealthMonitor& getBatteryHealthMonitor() {
+    return battery_health_monitor_;
+  }
+
  private:
+  void updateBatteryHealthMonitor();
   // BMS current units to milliamps.
   static constexpr int CURRENT_SCALER = 55;
   void processNextByte();
@@ -146,6 +152,7 @@ class BmsRelay {
   int32_t now_millis_;
   PacketTracker packet_tracker_;
   BatteryFuelGauge battery_fuel_gauge_;
+  BatteryHealthMonitor battery_health_monitor_;
 
   void bmsStatusParser(Packet& p);
   void bmsSerialParser(Packet& p);

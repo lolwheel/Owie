@@ -73,6 +73,7 @@ void bms_setup() {
   }
 
   relay->setBMSSerialOverride(0xFFABCDEF);
+  relay->getBatteryHealthMonitor().loadFromNvs();
 
   setupBleTransport(relay);
 #if ENABLE_TEST_WIFI_AP

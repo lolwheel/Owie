@@ -7,7 +7,8 @@
 //
 // Binary chunk layout (20 bytes per notification, BLE 4.0 safe):
 //   byte 0:  stream type — 0 = raw BMS frame (same bytes as old WebSocket
-//            /rawdata), 1 = UTF-8 JSON status (like GET /autoupdate).
+//            /rawdata), 1 = UTF-8 JSON status (like GET /autoupdate),
+//            2 = binary BatteryHealthPacket (see battery_health_monitor.h).
 //   byte 1-2: msg_id, uint16_t little-endian (new id for each logical message).
 //   byte 3:  frag_idx  (0 .. frag_count-1)
 //   byte 4:  frag_count (>= 1; max 255 fragments, 15 data bytes per fragment)
@@ -28,5 +29,6 @@
 
 #define OWIE_BLE_STREAM_RAW_BMS 0U
 #define OWIE_BLE_STREAM_STATUS_JSON 1U
+#define OWIE_BLE_STREAM_BATTERY_HEALTH 2U
 
 #endif  // BLE_CONFIG_H

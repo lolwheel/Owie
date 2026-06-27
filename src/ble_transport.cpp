@@ -1,7 +1,7 @@
 // BLE GATT server (ESP32 + NimBLE). See include/ble_config.h for wire format.
 //
 // Discovery: continuous advertising (~20–100 ms between packets).
-// Data (when connected): status JSON at 1 Hz; raw BMS frames as they arrive on UART.
+// Data (when connected): status JSON and battery health at 1 Hz; raw BMS as UART arrives.
 
 #include "ble_config.h"
 
@@ -9,6 +9,7 @@
 #include <NimBLEDevice.h>
 #include <string.h>
 
+#include "battery_health_monitor.h"
 #include "bms_relay.h"
 #include "status_json.h"
 #include "task_queue.h"
@@ -84,6 +85,12 @@ static void pushStatusTask() {
   String j = buildOwieStatusJson(g_relay);
   sendChunked(OWIE_BLE_STREAM_STATUS_JSON,
               reinterpret_cast<const uint8_t*>(j.c_str()), j.length());
+  if (g_relay != nullptr) {
+    const BatteryHealthPacket packet =
+        g_relay->getBatteryHealthMonitor().getPacket();
+    sendChunked(OWIE_BLE_STREAM_BATTERY_HEALTH,
+                reinterpret_cast<const uint8_t*>(&packet), sizeof(packet));
+  }
 }
 
 // Push status JSON at 1 Hz while connected (re-schedules itself after each push).

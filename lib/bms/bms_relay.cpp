@@ -110,6 +110,7 @@ void BmsRelay::ingestPacket(Packet& p) {
   batteryPercentageParser(p);
   cellVoltageParser(p);
   temperatureParser(p);
+  updateBatteryHealthMonitor();
   //  Recalculate CRC so that logging callbacks see the correct CRCs
   p.recalculateCrcIfValid();
   if (p.shouldForward()) {
@@ -123,4 +124,15 @@ void BmsRelay::ingestPacket(Packet& p) {
       sink_(p.start()[i]);
     }
   }
+}
+
+void BmsRelay::updateBatteryHealthMonitor() {
+  const float currentAmps = current_milliamps_ / 1000.0f;
+  float socPercent = bms_soc_percent_;
+  if (socPercent < 0) {
+    socPercent = overridden_soc_percent_;
+  }
+  battery_health_monitor_.update(currentAmps, socPercent,
+                                 static_cast<float>(avg_temperature_celsius_),
+                                 now_millis_);
 }
